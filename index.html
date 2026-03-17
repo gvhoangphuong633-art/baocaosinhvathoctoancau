@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sự Sống Trên Trái Đất - Phiếu Học Tập Lịch Sử & Địa Lí 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'vang-nhat': '#FFFDF0', // Pale yellow background
+                        'xanh-dam': '#1E3A8A',  // Dark blue
+                        'hong-dam': '#BE185D',  // Dark pink
+                        'xanh-la': '#15803D',   // Correct green
+                        'do-tuoi': '#DC2626',   // Incorrect red
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Nunito', sans-serif; background-color: #FFFDF0; color: #1E3A8A; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFFDF0; }
+        ::-webkit-scrollbar-thumb { background: #1E3A8A; border-radius: 4px; }
+
+        /* Card styling */
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-top: 5px solid #BE185D;
+            transition: all 0.3s ease;
+        }
+
+        /* Drag & Drop elements */
+        .draggable-item {
+            background-color: #DBEAFE;
+            color: #1E3A8A;
+            border: 2px solid #93C5FD;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            cursor: grab;
+            display: inline-block;
+            font-weight: 600;
+            user-select: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+        .draggable-item.selected { 
+            border-color: #BE185D; 
+            background-color: #FCE7F3;
+            box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.3);
+        }
+
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed #94A3B8;
+            border-radius: 0.5rem;
+            background-color: #F8FAFC;
+            padding: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .drop-zone.dragover {
+            background-color: #FEF2F2;
+            border-color: #BE185D;
+        }
+
+        /* Feedback styling */
+        .correct-border { border: 2px solid #15803D !important; background-color: #F0FDF4 !important; }
+        .incorrect-border { border: 2px solid #DC2626 !important; background-color: #FEF2F2 !important; }
+        .feedback-text { display: none; font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; border-radius: 0.25rem; }
+        .feedback-text.show { display: block; animation: fadeIn 0.5s; }
+        .feedback-text.correct { color: #15803D; background-color: #DCFCE7; }
+        .feedback-text.incorrect { color: #DC2626; background-color: #FEE2E2; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-bounce-short { animation: bounce 1s ease-in-out 2; }
+        
+        /* Custom Radio/Checkbox */
+        .custom-radio input[type="radio"] { display: none; }
+        .custom-radio label {
+            display: block;
+            padding: 0.75rem 1rem;
+            background-color: #F1F5F9;
+            border: 2px solid transparent;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+        .custom-radio input[type="radio"]:checked + label {
+            background-color: #DBEAFE;
+            border-color: #1E3A8A;
+            font-weight: 700;
+        }
+
+        /* Modal */
+        #result-modal { display: none; }
+        #result-modal.show { display: flex; animation: fadeIn 0.3s; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header -->
+        <header class="text-center mb-8 animate-[fadeIn_0.8s_ease-out]">
+            <div class="inline-block bg-hong-dam text-white px-4 py-1 rounded-full text-sm font-bold mb-3 shadow-sm">🌍 Địa lí 6</div>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-3 text-xanh-dam drop-shadow-sm">BÁO CÁO SINH VẬT HỌC TOÀN CẦU</h1>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-4 md:gap-10 mt-8 text-lg font-semibold text-xanh-dam">
+                <div class="flex items-center gap-2">
+                    <label for="student-name">Họ và tên học sinh:</label>
+                    <input type="text" id="student-name" class="border-b-2 border-xanh-dam bg-transparent outline-none focus:border-hong-dam w-64 px-2" placeholder="...">
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="student-class">Lớp:</label>
+                    <input type="text" id="student-class" class="border-b-2 border-xanh-dam bg-transparent outline-none focus:border-hong-dam w-32 px-2" placeholder="...">
+                </div>
+            </div>
+        </header>
+
+        <main id="worksheet-form">
+            
+            <!-- PHẦN 1 -->
+            <section class="mb-8">
+                <h3 class="text-2xl font-bold bg-xanh-dam text-white p-3 rounded-t-xl">PHẦN 1: KÉO THẢ (1.5 điểm)</h3>
+                
+                <!-- Câu 1 -->
+                <div class="card rounded-t-none q-container" id="q1-container">
+                    <h4 class="text-lg font-bold mb-3">Câu 1 (1.5đ): Kéo môi trường vào đúng đặc điểm khí hậu tương ứng.</h4>
+                    
+                    <div class="drop-zone p-4 rounded-lg mb-4 flex flex-wrap gap-2 justify-center" style="background-color: #EFF6FF; border: 2px dashed transparent;" id="q1-source">
+                        <div class="draggable-item" draggable="true" data-type="env" data-val="rung-mua">Rừng mưa nhiệt đới</div>
+                        <div class="draggable-item" draggable="true" data-type="env" data-val="rung-on-doi">Rừng ôn đới</div>
+                        <div class="draggable-item" draggable="true" data-type="env" data-val="dai-nguyen">Đài nguyên</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-gray-50 p-3 rounded-lg text-center border">
+                            <p class="font-semibold mb-2">Khí hậu nóng ẩm, mưa nhiều</p>
+                            <div class="drop-zone" data-target="rung-mua"></div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg text-center border">
+                            <p class="font-semibold mb-2">Khí hậu mát mẻ, có 4 mùa</p>
+                            <div class="drop-zone" data-target="rung-on-doi"></div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg text-center border">
+                            <p class="font-semibold mb-2">Khí hậu rất lạnh, ít cây cối</p>
+                            <div class="drop-zone" data-target="dai-nguyen"></div>
+                        </div>
+                    </div>
+                    <div class="feedback-text" id="fb-q1"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN 2 -->
+            <section class="mb-8">
+                <h3 class="text-2xl font-bold bg-xanh-dam text-white p-3 rounded-t-xl">PHẦN 2: PHÂN LOẠI (3 điểm)</h3>
+                <div class="card rounded-t-none q-container" id="q2-container">
+                    <h4 class="text-lg font-bold mb-3">Câu 2: Đưa các động vật sau vào đúng môi trường sống của chúng.</h4>
+                    <p class="text-sm text-gray-500 mb-3">(Mỗi đáp án đúng 0.3đ. <strong class="text-hong-dam italic">Mẹo: Chạm vào rồi chọn lại đáp án khác nếu chọn sai.</strong>)</p>
+                    
+                    <div class="drop-zone p-4 rounded-lg mb-4 flex flex-wrap gap-2 justify-center" style="background-color: #EFF6FF; border: 2px dashed transparent;" id="q2-source">
+                        <div class="draggable-item" draggable="true" data-val="Sư tử">Sư tử 🦁</div>
+                        <div class="draggable-item" draggable="true" data-val="Ngựa vằn">Ngựa vằn 🦓</div>
+                        <div class="draggable-item" draggable="true" data-val="Voi châu Phi">Voi châu Phi 🐘</div>
+                        <div class="draggable-item" draggable="true" data-val="Khỉ">Khỉ 🐒</div>
+                        <div class="draggable-item" draggable="true" data-val="Hổ">Hổ 🐯</div>
+                        <div class="draggable-item" draggable="true" data-val="Gấu nâu">Gấu nâu 🐻</div>
+                        <div class="draggable-item" draggable="true" data-val="Sói xám">Sói xám 🐺</div>
+                        <div class="draggable-item" draggable="true" data-val="Lạc đà">Lạc đà 🐫</div>
+                        <div class="draggable-item" draggable="true" data-val="Chim cánh cụt">Chim cánh cụt 🐧</div>
+                        <div class="draggable-item" draggable="true" data-val="Tuần lộc">Tuần lộc 🦌</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="bg-yellow-50 p-2 rounded-lg text-center border border-yellow-200">
+                            <p class="font-bold mb-1">Xa van</p>
+                            <div class="drop-zone min-h-[100px]" data-group="xavan"></div>
+                        </div>
+                        <div class="bg-green-50 p-2 rounded-lg text-center border border-green-200">
+                            <p class="font-bold mb-1">Rừng nhiệt đới</p>
+                            <div class="drop-zone min-h-[100px]" data-group="rung-nhiet-doi"></div>
+                        </div>
+                        <div class="bg-orange-50 p-2 rounded-lg text-center border border-orange-200">
+                            <p class="font-bold mb-1">Rừng ôn đới</p>
+                            <div class="drop-zone min-h-[100px]" data-group="rung-on-doi"></div>
+                        </div>
+                        <div class="bg-red-50 p-2 rounded-lg text-center border border-red-200">
+                            <p class="font-bold mb-1">Sa mạc</p>
+                            <div class="drop-zone min-h-[100px]" data-group="sa-mac"></div>
+                        </div>
+                        <div class="bg-blue-50 p-2 rounded-lg text-center border border-blue-200">
+                            <p class="font-bold mb-1">Đới lạnh</p>
+                            <div class="drop-zone min-h-[100px]" data-group="doi-lanh"></div>
+                        </div>
+                    </div>
+                    <div class="feedback-text" id="fb-q2"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN 3 -->
+            <section class="mb-8">
+                <h3 class="text-2xl font-bold bg-xanh-dam text-white p-3 rounded-t-xl">PHẦN 3: TRẮC NGHIỆM (3 điểm)</h3>
+                <div class="card rounded-t-none grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <div class="q-container" id="q4-container">
+                        <p class="font-bold mb-2">Câu 3: Đài nguyên có đặc điểm: (1.5đ)</p>
+                        <div class="custom-radio">
+                            <input type="radio" name="q4" id="q4A" value="A"><label for="q4A">A. Khí hậu nóng</label>
+                            <input type="radio" name="q4" id="q4B" value="B"><label for="q4B">B. Khí hậu rất lạnh</label>
+                            <input type="radio" name="q4" id="q4C" value="C"><label for="q4C">C. Mưa nhiều</label>
+                            <input type="radio" name="q4" id="q4D" value="D"><label for="q4D">D. Nhiều rừng</label>
+                        </div>
+                        <div class="feedback-text" id="fb-q4"></div>
+                    </div>
+
+                    <div class="q-container" id="q5-container">
+                        <p class="font-bold mb-2">Câu 4: Động vật vùng lạnh thích nghi bằng cách: (1.5đ)</p>
+                        <div class="custom-radio">
+                            <input type="radio" name="q5" id="q5A" value="A"><label for="q5A">A. Ngủ đông hoặc di cư</label>
+                            <input type="radio" name="q5" id="q5B" value="B"><label for="q5B">B. Leo cây</label>
+                            <input type="radio" name="q5" id="q5C" value="C"><label for="q5C">C. Sống dưới nước</label>
+                            <input type="radio" name="q5" id="q5D" value="D"><label for="q5D">D. Không di chuyển</label>
+                        </div>
+                        <div class="feedback-text" id="fb-q5"></div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- PHẦN 4 -->
+            <section class="mb-8">
+                <h3 class="text-2xl font-bold bg-xanh-dam text-white p-3 rounded-t-xl">PHẦN 4: ĐÚNG - SAI (1 điểm)</h3>
+                <div class="card rounded-t-none">
+                    <p class="text-sm text-gray-500 mb-4">(Mỗi câu 0.5đ)</p>
+                    <div class="space-y-4">
+                        
+                        <div class="flex flex-col md:flex-row md:items-center justify-between bg-gray-50 p-3 rounded-lg border q-container" id="tf1-container">
+                            <span class="font-semibold mb-2 md:mb-0">1. Sinh vật trên Trái Đất rất đa dạng.</span>
+                            <div class="flex gap-2 custom-radio">
+                                <input type="radio" name="tf1" id="tf1T" value="Đúng"><label for="tf1T" class="!m-0 !px-6">Đúng</label>
+                                <input type="radio" name="tf1" id="tf1F" value="Sai"><label for="tf1F" class="!m-0 !px-6">Sai</label>
+                            </div>
+                            <div class="feedback-text w-full mt-2" id="fb-tf1"></div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row md:items-center justify-between bg-gray-50 p-3 rounded-lg border q-container" id="tf2-container">
+                            <span class="font-semibold mb-2 md:mb-0">2. Mọi nơi trên Trái Đất có cùng loại sinh vật.</span>
+                            <div class="flex gap-2 custom-radio">
+                                <input type="radio" name="tf2" id="tf2T" value="Đúng"><label for="tf2T" class="!m-0 !px-6">Đúng</label>
+                                <input type="radio" name="tf2" id="tf2F" value="Sai"><label for="tf2F" class="!m-0 !px-6">Sai</label>
+                            </div>
+                            <div class="feedback-text w-full mt-2" id="fb-tf2"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- PHẦN 5 -->
+            <section class="mb-8">
+                <h3 class="text-2xl font-bold bg-xanh-dam text-white p-3 rounded-t-xl">PHẦN 5: TÌNH HUỐNG (1.5 điểm)</h3>
+                <div class="card rounded-t-none q-container" id="q6-container">
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-4 rounded-r-lg">
+                        <p class="font-bold text-gray-800">Tình huống:</p>
+                        <p class="text-gray-700 italic">"Một khu rừng bị chặt phá để xây nhà. Sau vài năm, nhiều loài động vật biến mất."</p>
+                    </div>
+                    <p class="font-bold mb-2">Hỏi: Nguyên nhân chính là gì? Con người nên làm gì để bảo vệ sinh vật?</p>
+                    <textarea id="q-tu-luan" rows="4" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-xanh-dam focus:outline-none transition-colors" placeholder="Viết câu trả lời của em vào đây..."></textarea>
+                    <div class="feedback-text" id="fb-q6"></div>
+                </div>
+            </section>
+
+            <!-- Buttons -->
+            <div class="flex flex-col md:flex-row gap-4 justify-center mt-10 mb-20">
+                <button type="button" onclick="gradeWorksheet()" class="bg-hong-dam hover:bg-pink-800 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg transition-transform hover:scale-105 flex items-center justify-center gap-2">
+                    ✅ CHẤM ĐIỂM
+                </button>
+                <button type="button" onclick="resetWorksheet()" class="bg-gray-300 hover:bg-gray-400 text-xanh-dam font-bold py-4 px-10 rounded-full text-xl shadow-md transition-transform hover:scale-105 flex items-center justify-center gap-2">
+                    🔄 LÀM LẠI
+                </button>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal Kết quả -->
+    <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center transform scale-100 transition-transform">
+            <h2 class="text-3xl font-bold mb-2 text-xanh-dam" id="modal-title">Kết Quả!</h2>
+            <div class="text-6xl my-4 animate-bounce-short" id="modal-emoji">🎉</div>
+            <p class="text-xl mb-4 text-gray-700" id="modal-feedback">Nhận xét tự động</p>
+            <div class="bg-vang-nhat border-2 border-yellow-300 rounded-xl p-4 mb-6">
+                <p class="text-lg">Tổng điểm của em:</p>
+                <p class="text-5xl font-extrabold text-hong-dam my-2"><span id="modal-score">0</span>/10</p>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-xanh-dam hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-xl transition-colors">
+                Xem lại chi tiết
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- DRAG AND DROP LOGIC (Hỗ trợ cả Chuột và Chạm) ---
+        let selectedElement = null;
+        const draggables = document.querySelectorAll('.draggable-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+
+        function setupDragAndDrop() {
+            draggables.forEach(draggable => {
+                // Desktop Drag
+                draggable.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', draggable.dataset.val);
+                    draggable.classList.add('opacity-50');
+                    selectedElement = draggable;
+                });
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('opacity-50');
+                    selectedElement = null;
+                });
+
+                // Mobile/Click logic (Click to select)
+                draggable.addEventListener('click', (e) => {
+                    // Nếu bấm vào cái đang chọn thì bỏ chọn
+                    if (selectedElement === draggable) {
+                        draggable.classList.remove('selected');
+                        selectedElement = null;
+                        return;
+                    }
+                    // Bỏ chọn các cái khác
+                    draggables.forEach(d => d.classList.remove('selected'));
+                    draggable.classList.add('selected');
+                    selectedElement = draggable;
+                    e.stopPropagation();
+                });
+            });
+
+            dropZones.forEach(zone => {
+                // Desktop Drop
+                zone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    if (selectedElement) {
+                        zone.appendChild(selectedElement);
+                        selectedElement.classList.remove('selected');
+                        selectedElement = null;
+                    }
+                });
+
+                // Mobile/Click logic (Click to drop)
+                zone.addEventListener('click', () => {
+                    if (selectedElement) {
+                        zone.appendChild(selectedElement);
+                        selectedElement.classList.remove('selected');
+                        selectedElement = null;
+                    }
+                });
+            });
+            
+            // Bấm ra ngoài để bỏ chọn
+            document.body.addEventListener('click', (e) => {
+                if(!e.target.closest('.draggable-item') && selectedElement) {
+                    selectedElement.classList.remove('selected');
+                    selectedElement = null;
+                }
+            });
+        }
+        setupDragAndDrop();
+
+        // --- LƯU TRẠNG THÁI BAN ĐẦU ĐỂ LÀM LẠI ---
+        const initialHTML = {
+            q1: document.getElementById('q1-source').innerHTML,
+            q2: document.getElementById('q2-source').innerHTML
+        };
+
+        // --- ĐÁP ÁN ---
+        const answers = {
+            q1: { 'rung-mua': 'rung-mua', 'rung-on-doi': 'rung-on-doi', 'dai-nguyen': 'dai-nguyen' }, // 0.5/câu
+            q2: { 
+                'Sư tử': 'xavan', 'Ngựa vằn': 'xavan', 'Voi châu Phi': 'xavan',
+                'Khỉ': 'rung-nhiet-doi', 'Hổ': 'rung-nhiet-doi',
+                'Gấu nâu': 'rung-on-doi', 'Sói xám': 'rung-on-doi',
+                'Lạc đà': 'sa-mac',
+                'Chim cánh cụt': 'doi-lanh', 'Tuần lộc': 'doi-lanh'
+            }, // 0.3/câu
+            q4: 'B', // 1.5đ
+            q5: 'A', // 1.5đ
+            tf1: 'Đúng', // 0.5đ
+            tf2: 'Sai' // 0.5đ
+        };
+
+        const tuLuanKeywords = ['phá rừng', 'mất môi trường', 'trồng rừng', 'trồng cây', 'bảo vệ', 'không săn', 'cấm săn'];
+
+        // --- HÀM CHẤM ĐIỂM ---
+        function gradeWorksheet() {
+            let totalScore = 0;
+            
+            // Xóa feedback cũ
+            document.querySelectorAll('.q-container').forEach(el => {
+                el.classList.remove('correct-border', 'incorrect-border');
+            });
+            document.querySelectorAll('.feedback-text').forEach(el => {
+                el.classList.remove('show', 'correct', 'incorrect');
+                el.innerHTML = '';
+            });
+
+            // Hàm hỗ trợ hiển thị feedback
+            const showFb = (id, isCorrect, score, maxScore, textMsg) => {
+                const container = document.getElementById(id + '-container');
+                const fb = document.getElementById('fb-' + id);
+                if(isCorrect && score === maxScore) {
+                    container.classList.add('correct-border');
+                    fb.innerHTML = `✔️ Đúng! (+${score}đ)`;
+                    fb.classList.add('correct', 'show');
+                } else {
+                    container.classList.add('incorrect-border');
+                    fb.innerHTML = `❌ Chưa hoàn toàn chính xác. Đạt ${score}/${maxScore}đ.<br><b>Đáp án đúng:</b> ${textMsg}`;
+                    fb.classList.add('incorrect', 'show');
+                }
+            };
+
+            // Phần 1: Câu 1
+            let q1Score = 0;
+            const q1Dropzones = document.querySelectorAll('#q1-container .drop-zone');
+            q1Dropzones.forEach(zone => {
+                const target = zone.dataset.target;
+                const item = zone.querySelector('.draggable-item');
+                if (item && item.dataset.val === answers.q1[target]) { q1Score += 0.5; }
+            });
+            totalScore += q1Score;
+            showFb('q1', q1Score === 1.5, q1Score, 1.5, 'Rừng mưa -> Nóng ẩm | Rừng ôn đới -> 4 mùa | Đài nguyên -> Rất lạnh');
+
+            // Phần 2: Câu 2 (Phân loại)
+            let q2Score = 0;
+            const q2Dropzones = document.querySelectorAll('#q2-container .drop-zone');
+            q2Dropzones.forEach(zone => {
+                const group = zone.dataset.group;
+                const items = zone.querySelectorAll('.draggable-item');
+                items.forEach(item => {
+                    if (answers.q2[item.dataset.val] === group) { q2Score += 0.3; }
+                });
+            });
+            // Fix JS floating point issues
+            q2Score = Math.round(q2Score * 10) / 10;
+            totalScore += q2Score;
+            showFb('q2', q2Score === 3, q2Score, 3, 'Xa van (Sư tử, Ngựa vằn, Voi) | Rừng NĐ (Khỉ, Hổ) | Rừng ÔĐ (Gấu, Sói) | Sa mạc (Lạc đà) | Đới lạnh (Cánh cụt, Tuần lộc)');
+
+            // Phần 3: Trắc nghiệm (Q4-Q5)
+            const checkRadio = (qName, maxScore, ansText) => {
+                let score = 0;
+                const selected = document.querySelector(`input[name="${qName}"]:checked`);
+                if (selected && selected.value === answers[qName]) {
+                    score = maxScore;
+                }
+                showFb(qName, score === maxScore, score, maxScore, ansText);
+                return score;
+            };
+            totalScore += checkRadio('q4', 1.5, 'B. Khí hậu rất lạnh');
+            totalScore += checkRadio('q5', 1.5, 'A. Ngủ đông hoặc di cư');
+
+            // Phần 4: Đúng Sai (tf1-tf2)
+            totalScore += checkRadio('tf1', 0.5, 'Đúng');
+            totalScore += checkRadio('tf2', 0.5, 'Sai');
+
+            // Phần 5: Tình huống (Q6)
+            const textAns = document.getElementById('q-tu-luan').value.toLowerCase();
+            let q6Score = 0;
+            let matchCount = 0;
+            if(textAns.trim() !== '') {
+                tuLuanKeywords.forEach(kw => {
+                    if(textAns.includes(kw)) matchCount++;
+                });
+                if(matchCount >= 2) q6Score = 1.5;
+                else if (matchCount === 1) q6Score = 0.75;
+            }
+            totalScore += q6Score;
+            showFb('q6', q6Score === 1.5, q6Score, 1.5, 'Ý chính: Phá rừng làm mất môi trường sống. Cần trồng cây, bảo vệ rừng, không săn bắt động vật.');
+
+            // Tổng kết và hiển thị
+            totalScore = Math.min(10, Math.max(0, Math.round(totalScore * 10) / 10)); // Clamp 0-10
+            
+            showModal(totalScore);
+        }
+
+        // --- MODAL & FEEDBACK ---
+        function showModal(score) {
+            const modal = document.getElementById('result-modal');
+            const scoreEl = document.getElementById('modal-score');
+            const feedbackEl = document.getElementById('modal-feedback');
+            const emojiEl = document.getElementById('modal-emoji');
+            
+            scoreEl.innerText = score;
+            
+            if (score >= 9) {
+                feedbackEl.innerText = "Xuất sắc! Em nắm bài rất vững!";
+                emojiEl.innerText = "🏆";
+            } else if (score >= 7) {
+                feedbackEl.innerText = "Tốt! Cố gắng phát huy nhé!";
+                emojiEl.innerText = "🌟";
+            } else if (score >= 5) {
+                feedbackEl.innerText = "Cần luyện thêm! Đọc kỹ lại bài học nhé.";
+                emojiEl.innerText = "📚";
+            } else {
+                feedbackEl.innerText = "Xem lại bài nhé! Đừng nản chí, cố lên!";
+                emojiEl.innerText = "💪";
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.remove('show');
+            // Cuộn lên đầu xem lỗi
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- LÀM LẠI ---
+        function resetWorksheet() {
+            if(!confirm('Em có chắc muốn xóa hết và làm lại từ đầu không?')) return;
+            
+            // Xóa radio
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            
+            // Xóa text
+            document.getElementById('q-tu-luan').value = '';
+            
+            // Xóa input name, class
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-class').value = '';
+
+            // Reset kéo thả
+            document.querySelectorAll('.drop-zone').forEach(zone => zone.innerHTML = '');
+            document.getElementById('q1-source').innerHTML = initialHTML.q1;
+            document.getElementById('q2-source').innerHTML = initialHTML.q2;
+            
+            // Cài đặt lại sự kiện cho các item mới
+            setupDragAndDrop();
+            
+            // Xóa CSS feedback
+            document.querySelectorAll('.q-container').forEach(el => {
+                el.classList.remove('correct-border', 'incorrect-border');
+            });
+            document.querySelectorAll('.feedback-text').forEach(el => {
+                el.classList.remove('show', 'correct', 'incorrect');
+                el.innerHTML = '';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
